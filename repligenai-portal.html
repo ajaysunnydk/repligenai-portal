@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RepligenAI — Ops Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c0f;
+  --bg2: #111318;
+  --bg3: #181c22;
+  --bg4: #1e2330;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00e5a0;
+  --accent2: #0066ff;
+  --accent3: #ff6b35;
+  --accent4: #a855f7;
+  --text: #e8eaf0;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --red: #ff4444;
+  --yellow: #ffd700;
+  --green: #00e5a0;
+  --radius: 10px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.logo-mark span{color:var(--accent)}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;letter-spacing:.08em;text-transform:uppercase}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:14px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .15s;position:relative;margin-bottom:1px}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(0,229,160,0.08);color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{font-size:16px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:10px;font-weight:600;padding:2px 6px;border-radius:20px;font-family:var(--font-mono)}
+.nav-badge.red{background:var(--red);color:#fff}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000;font-family:var(--font-head);flex-shrink:0}
+.user-info p{font-size:12px;font-weight:500;color:var(--text)}
+.user-info span{font-size:10px;color:var(--accent);font-family:var(--font-mono)}
+
+/* MAIN */
+.main{margin-left:220px;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,12,15,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.page-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.date-chip{font-family:var(--font-mono);font-size:11px;color:var(--text2);background:var(--bg3);padding:5px 10px;border-radius:6px;border:1px solid var(--border)}
+.btn{padding:7px 14px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:#00ffb3}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-danger{background:rgba(255,68,68,0.12);color:var(--red);border:1px solid rgba(255,68,68,0.2)}
+.content{padding:24px 28px}
+
+/* PAGE SECTIONS */
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{padding:14px 16px}
+.card-title{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-title span{color:var(--text3);font-size:11px;font-family:var(--font-mono);font-weight:400}
+
+/* GRID LAYOUTS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+
+/* STAT CARDS */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.green::after{background:var(--accent)}
+.stat-card.blue::after{background:var(--accent2)}
+.stat-card.orange::after{background:var(--accent3)}
+.stat-card.purple::after{background:var(--accent4)}
+.stat-label{font-size:11px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.stat-value{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--text);letter-spacing:-1px}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.stat-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px;opacity:0.08}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--font-mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2)}
+tr:hover td{background:var(--bg3);color:var(--text)}
+tr:last-child td{border-bottom:none}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500;font-family:var(--font-mono)}
+.badge-green{background:rgba(0,229,160,0.1);color:var(--accent);border:1px solid rgba(0,229,160,0.2)}
+.badge-blue{background:rgba(0,102,255,0.1);color:#4d94ff;border:1px solid rgba(0,102,255,0.2)}
+.badge-red{background:rgba(255,68,68,0.1);color:var(--red);border:1px solid rgba(255,68,68,0.2)}
+.badge-yellow{background:rgba(255,215,0,0.1);color:var(--yellow);border:1px solid rgba(255,215,0,0.2)}
+.badge-purple{background:rgba(168,85,247,0.1);color:#c084fc;border:1px solid rgba(168,85,247,0.2)}
+.badge-gray{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+
+/* TAGS */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--accent)}
+.dot-red{background:var(--red)}
+.dot-yellow{background:var(--yellow)}
+.dot-gray{background:var(--text3)}
+.dot-blue{background:var(--accent2)}
+
+/* FORMS */
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text2);font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;display:block}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;transition:border .15s}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input option{background:var(--bg3)}
+textarea.form-input{resize:vertical;min-height:80px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:500px;max-height:85vh;overflow-y:auto;padding:24px}
+.modal-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{cursor:pointer;color:var(--text3);font-size:20px;line-height:1}
+.modal-close:hover{color:var(--text)}
+
+/* PROGRESS BAR */
+.progress{height:4px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s}
+.progress-fill.green{background:var(--accent)}
+.progress-fill.blue{background:var(--accent2)}
+.progress-fill.orange{background:var(--accent3)}
+
+/* AVATAR GROUP */
+.avatar-sm{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-head);border:2px solid var(--bg2);margin-right:-8px;color:#000}
+
+/* TIMELINE */
+.timeline-item{display:flex;gap:14px;margin-bottom:16px;position:relative}
+.timeline-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.timeline-line{position:absolute;left:4px;top:14px;bottom:-16px;width:1px;background:var(--border)}
+.timeline-content{flex:1;padding-bottom:4px}
+.timeline-title{font-size:13px;color:var(--text);font-weight:500}
+.timeline-meta{font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-top:2px}
+
+/* TABS (inside pages) */
+.inner-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:20px;width:fit-content}
+.inner-tab{padding:7px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);transition:all .15s}
+.inner-tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.inner-tab-panel{display:none}
+.inner-tab-panel.active{display:block}
+
+/* MEMBER CARD */
+.member-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:all .15s}
+.member-card:hover{border-color:var(--border2);background:var(--bg3)}
+.member-card .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:var(--font-head);flex-shrink:0}
+.member-info{flex:1;min-width:0}
+.member-name{font-size:13px;font-weight:500;color:var(--text)}
+.member-role{font-size:11px;color:var(--text3);font-family:var(--font-mono)}
+.member-email{font-size:11px;color:var(--text2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* SCRUM BOARD */
+.scrum-col{background:var(--bg3);border-radius:var(--radius);padding:14px;min-height:200px}
+.scrum-col-title{font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.scrum-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:grab}
+.scrum-card:hover{border-color:var(--border2)}
+.scrum-card-title{font-size:12px;color:var(--text);font-weight:500;margin-bottom:6px}
+.scrum-card-meta{display:flex;align-items:center;justify-content:space-between}
+
+/* ALERTS */
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:8px}
+.alert-info{background:rgba(0,102,255,0.08);border:1px solid rgba(0,102,255,0.15);color:#4d94ff}
+.alert-warn{background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.15);color:var(--yellow)}
+.alert-success{background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.15);color:var(--accent)}
+.alert-danger{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.15);color:var(--red)}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+
+/* SPACING HELPERS */
+.mb8{margin-bottom:8px}
+.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}
+.mb20{margin-bottom:20px}
+.mt16{margin-top:16px}
+.flex{display:flex}
+.flex-center{display:flex;align-items:center}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.gap8{gap:8px}
+.gap12{gap:12px}
+.gap16{gap:16px}
+.text-accent{color:var(--accent)}
+.text-muted{color:var(--text2)}
+.text-xs{font-size:11px}
+.font-mono{font-family:var(--font-mono)}
+.font-head{font-family:var(--font-head)}
+
+/* NOTIFICATION DOT */
+.notif{position:relative}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg2)}
+
+/* CHECKLIST */
+.checklist-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.checklist-item:last-child{border-bottom:none}
+.check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.checked{background:var(--accent);border-color:var(--accent)}
+.check-label{font-size:13px;color:var(--text2)}
+.check-label.done{text-decoration:line-through;color:var(--text3)}
+
+/* ACTIVITY FEED */
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-head);flex-shrink:0}
+.activity-text{flex:1;font-size:12px;color:var(--text2);line-height:1.5}
+.activity-text strong{color:var(--text);font-weight:500}
+.activity-time{font-size:10px;color:var(--text3);font-family:var(--font-mono);white-space:nowrap}
+
+/* WELCOME BANNER */
+.welcome-banner{background:linear-gradient(135deg,rgba(0,229,160,0.06),rgba(0,102,255,0.06));border:1px solid rgba(0,229,160,0.15);border-radius:14px;padding:24px 28px;margin-bottom:24px;position:relative;overflow:hidden}
+.welcome-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,229,160,0.06) 0%,transparent 70%)}
+.welcome-title{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.welcome-sub{font-size:13px;color:var(--text2);margin-top:4px}
+
+/* CANDIDATE PIPELINE */
+.pipeline-stage{display:flex;align-items:center;gap:0}
+.p-stage{flex:1;text-align:center;padding:10px 6px;position:relative}
+.p-stage::after{content:'▶';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:10px;z-index:1}
+.p-stage:last-child::after{display:none}
+.p-stage-num{font-family:var(--font-head);font-size:20px;font-weight:800}
+.p-stage-label{font-size:10px;color:var(--text3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ANIM */
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-section.active{animation:fadeIn .2s ease}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">repligenai</div>
+    <div class="logo-sub">Ops Portal v1.0</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="goto('dashboard',this)">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="goto('scrum',this)">
+      <span class="nav-icon">◈</span> Daily Scrum
+      <span class="nav-badge" id="scrum-badge">Today</span>
+    </div>
+    <div class="nav-item" onclick="goto('training',this)">
+      <span class="nav-icon">◎</span> Training Tracker
+    </div>
+    <div class="nav-item" onclick="goto('pipeline',this)">
+      <span class="nav-icon">◇</span> Candidate Pipeline
+      <span class="nav-badge">12</span>
+    </div>
+    <div class="nav-item" onclick="goto('clients',this)">
+      <span class="nav-icon">◉</span> Clients & Projects
+    </div>
+    <div class="nav-section">Team</div>
+    <div class="nav-item" onclick="goto('team',this)">
+      <span class="nav-icon">◐</span> Team Directory
+    </div>
+    <div class="nav-item" onclick="goto('attendance',this)">
+      <span class="nav-icon">◑</span> Attendance & Leave
+    </div>
+    <div class="nav-item" onclick="goto('performance',this)">
+      <span class="nav-icon">◒</span> Performance
+    </div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="goto('timesheets',this)">
+      <span class="nav-icon">◔</span> Timesheets
+      <span class="nav-badge red">3</span>
+    </div>
+    <div class="nav-item" onclick="goto('invoices',this)">
+      <span class="nav-icon">◕</span> Invoices & Billing
+    </div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="goto('settings',this)">
+      <span class="nav-icon">◌</span> Settings
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">HS</div>
+      <div class="user-info">
+        <p>Hemanth S</p>
+        <span>CEO · Super Admin</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="date-chip" id="live-date"></div>
+      <button class="btn btn-primary" id="topbar-action" onclick="handleTopbarAction()">+ Quick Add</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════════════════════ DASHBOARD ═══════════════════════════════ -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="welcome-banner">
+        <div class="welcome-title">Good morning, Hemanth 👋</div>
+        <div class="welcome-sub">RepligenAI · 3 active orgs · <span id="dash-date"></span></div>
+      </div>
+
+      <div class="grid4 mb16">
+        <div class="stat-card green">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Staff</div>
+          <div class="stat-value">21</div>
+          <div class="stat-sub">Across 1 org portal</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Active Candidates</div>
+          <div class="stat-value" id="dash-candidates">12</div>
+          <div class="stat-sub">In pipeline</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">⏱</div>
+          <div class="stat-label">Timesheets Pending</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub text-accent">Needs approval</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-label">Training Progress</div>
+          <div class="stat-value">64%</div>
+          <div class="stat-sub">Month 1 avg completion</div>
+        </div>
+      </div>
+
+      <div class="grid2 mb16">
+        <!-- Today's Scrum -->
+        <div class="card">
+          <div class="card-title">Today's Scrum <span id="scrum-status-dot">● <span class="pulse" style="color:var(--accent)">Live</span></span></div>
+          <div id="dashboard-scrum-list"></div>
+          <button class="btn btn-ghost" style="width:100%;margin-top:12px;font-size:12px" onclick="goto('scrum',document.querySelector('[onclick*=scrum]'))">View full board →</button>
+        </div>
+        <!-- Training Summary -->
+        <div class="card">
+          <div class="card-title">Training Overview <span>This week</span></div>
+          <div id="dashboard-training"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <!-- Candidate Snapshot -->
+        <div class="card">
+          <div class="card-title">Candidate Pipeline <span>Active</span></div>
+          <div class="pipeline-stage">
+            <div class="p-stage"><div class="p-stage-num" style="color:var(--accent2)">4</div><div class="p-stage-label">Applied</div></div>
+            <div class="p-stage"><div class="p-stage-num" style="color:var(--yellow)">3</div><div class="p-stage-label">Screening</div></div>
+            <div class="p-stage"><div class="p-stage-num" style="color:var(--accent3)">3</div><div class="p-stage-label">Interview</div></div>
+            <div class="p-stage"><div class="p-stage-num" style="color:var(--accent4)">1</div><div class="p-stage-label">Offer</div></div>
+            <div class="p-stage"><div class="p-stage-num" style="color:var(--accent)">1</div><div class="p-stage-label">Placed</div></div>
+          </div>
+          <div class="divider"></div>
+          <div id="recent-candidates"></div>
+        </div>
+        <!-- Activity Feed -->
+        <div class="card">
+          <div class="card-title">Activity Feed <span>Latest</span></div>
+          <div id="activity-feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ DAILY SCRUM ═══════════════════════════════ -->
+    <div class="page-section" id="page-scrum">
+      <div class="inner-tabs" id="scrum-tabs">
+        <div class="inner-tab active" onclick="innerTab('scrum','board',this)">Board View</div>
+        <div class="inner-tab" onclick="innerTab('scrum','log',this)">Meeting Log</div>
+        <div class="inner-tab" onclick="innerTab('scrum','schedule',this)">Schedule</div>
+      </div>
+
+      <!-- Board -->
+      <div class="inner-tab-panel active" id="scrum-board">
+        <div class="flex-between mb16">
+          <div>
+            <div style="font-family:var(--font-head);font-size:14px;font-weight:700">Daily Standup Board</div>
+            <div class="text-xs text-muted font-mono mt4" id="scrum-date-display"></div>
+          </div>
+          <div class="flex gap8">
+            <button class="btn btn-ghost" onclick="openModal('modal-scrum')">+ Add Update</button>
+            <button class="btn btn-primary" onclick="markScrumDone()">✓ Mark Meeting Done</button>
+          </div>
+        </div>
+        <div class="grid3" id="scrum-board-cols"></div>
+      </div>
+
+      <!-- Log -->
+      <div class="inner-tab-panel" id="scrum-log">
+        <div class="card">
+          <div class="card-title">Meeting History</div>
+          <div id="scrum-log-list"></div>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div class="inner-tab-panel" id="scrum-schedule">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-title">Standup Schedule</div>
+            <div class="form-group">
+              <label class="form-label">Meeting Time</label>
+              <input type="time" class="form-input" value="10:00" id="scrum-time">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Frequency</label>
+              <select class="form-input"><option>Daily (Mon–Fri)</option><option>Daily (Mon–Sat)</option><option>Mon / Wed / Fri</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meeting Link (Zoho Meeting)</label>
+              <input type="text" class="form-input" placeholder="https://meeting.zoho.com/...">
+            </div>
+            <button class="btn btn-primary">Save Schedule</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Participants</div>
+            <div id="scrum-participants"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ TRAINING TRACKER ═══════════════════════════════ -->
+    <div class="page-section" id="page-training">
+      <div class="inner-tabs">
+        <div class="inner-tab active" onclick="innerTab('training','overview',this)">Overview</div>
+        <div class="inner-tab" onclick="innerTab('training','by-member',this)">By Member</div>
+        <div class="inner-tab" onclick="innerTab('training','courses',this)">Courses</div>
+      </div>
+
+      <div class="inner-tab-panel active" id="training-overview">
+        <div class="alert alert-info mb16">📚 LMS is managed in Zoho Learn. This tracker monitors self-reported daily progress, completion milestones, and manager notes.</div>
+        <div class="grid3 mb16" id="training-stats"></div>
+        <div class="card">
+          <div class="card-title">Staff Training Progress <span>6-month Data Engineer track</span></div>
+          <div class="table-wrap"><table id="training-table">
+            <thead><tr><th>Member</th><th>Current Month</th><th>Progress</th><th>Last Active</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="training-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="inner-tab-panel" id="training-by-member">
+        <div class="grid-auto" id="training-member-cards"></div>
+      </div>
+
+      <div class="inner-tab-panel" id="training-courses">
+        <div class="grid2" id="training-courses-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ CANDIDATE PIPELINE ═══════════════════════════════ -->
+    <div class="page-section" id="page-pipeline">
+      <div class="flex-between mb16">
+        <div></div>
+        <button class="btn btn-primary" onclick="openModal('modal-candidate')">+ Add Candidate</button>
+      </div>
+      <div class="grid4 mb16" id="pipeline-stats"></div>
+      <div class="card">
+        <div class="card-title">All Candidates <span id="pipeline-count"></span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Role</th><th>Stage</th><th>Skills</th><th>Client</th><th>Applied</th><th>Action</th></tr></thead>
+          <tbody id="pipeline-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ CLIENTS ═══════════════════════════════ -->
+    <div class="page-section" id="page-clients">
+      <div class="flex-between mb16">
+        <div></div>
+        <button class="btn btn-primary" onclick="openModal('modal-client')">+ Add Client</button>
+      </div>
+      <div class="grid-auto mb16" id="clients-grid"></div>
+      <div class="card">
+        <div class="card-title">Active Projects</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Project</th><th>Client</th><th>Staff Assigned</th><th>Stack</th><th>Start</th><th>Status</th></tr></thead>
+          <tbody id="projects-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ TEAM DIRECTORY ═══════════════════════════════ -->
+    <div class="page-section" id="page-team">
+      <div class="flex-between mb16">
+        <input type="text" class="form-input" placeholder="Search team..." style="width:260px" oninput="filterTeam(this.value)">
+        <button class="btn btn-primary" onclick="openModal('modal-member')">+ Add Member</button>
+      </div>
+      <div class="grid-auto" id="team-grid"></div>
+    </div>
+
+    <!-- ═══════════════════════════════ ATTENDANCE ═══════════════════════════════ -->
+    <div class="page-section" id="page-attendance">
+      <div class="inner-tabs">
+        <div class="inner-tab active" onclick="innerTab('attendance','today',this)">Today</div>
+        <div class="inner-tab" onclick="innerTab('attendance','leaves',this)">Leave Requests</div>
+        <div class="inner-tab" onclick="innerTab('attendance','calendar',this)">Calendar</div>
+      </div>
+      <div class="inner-tab-panel active" id="attendance-today">
+        <div class="grid3 mb16" id="attendance-stats"></div>
+        <div class="card">
+          <div class="card-title">Today's Attendance</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Member</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
+            <tbody id="attendance-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="inner-tab-panel" id="attendance-leaves">
+        <div class="card">
+          <div class="card-title">Leave Requests <span>Pending approval</span></div>
+          <div id="leave-requests"></div>
+        </div>
+      </div>
+      <div class="inner-tab-panel" id="attendance-calendar">
+        <div class="card"><div class="card-title">Monthly View</div><div id="att-calendar"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ PERFORMANCE ═══════════════════════════════ -->
+    <div class="page-section" id="page-performance">
+      <div class="grid-auto mb16" id="perf-grid"></div>
+      <div class="card">
+        <div class="card-title">Review Cycles <span>Q2 2026</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Member</th><th>Review Score</th><th>Training</th><th>Attendance</th><th>Deliverables</th><th>Overall</th></tr></thead>
+          <tbody id="perf-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ TIMESHEETS ═══════════════════════════════ -->
+    <div class="page-section" id="page-timesheets">
+      <div class="alert alert-warn mb16">⚠ 3 timesheets pending your approval for the week of Jun 1–7, 2026.</div>
+      <div class="card">
+        <div class="card-title">Timesheet Submissions <span>Week of Jun 1–7</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Member</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="timesheet-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ INVOICES ═══════════════════════════════ -->
+    <div class="page-section" id="page-invoices">
+      <div class="grid3 mb16" id="invoice-stats"></div>
+      <div class="card">
+        <div class="card-title">Invoice Tracker</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody id="invoice-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ SETTINGS ═══════════════════════════════ -->
+    <div class="page-section" id="page-settings">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">Organization Info</div>
+          <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" value="RepligenAI"></div>
+          <div class="form-group"><label class="form-label">Domain</label><input class="form-input" value="repligenai.net"></div>
+          <div class="form-group"><label class="form-label">CEO Email</label><input class="form-input" value="hemanthsuddala@repligenai.net"></div>
+          <button class="btn btn-primary">Save</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Integrations</div>
+          <div class="checklist-item"><div class="check-box checked">✓</div><div class="check-label">Zoho Mail</div><span class="badge badge-green" style="margin-left:auto">Connected</span></div>
+          <div class="checklist-item"><div class="check-box checked">✓</div><div class="check-label">Zoho Learn (LMS)</div><span class="badge badge-green" style="margin-left:auto">Connected</span></div>
+          <div class="checklist-item"><div class="check-box checked">✓</div><div class="check-label">Zoho Meeting</div><span class="badge badge-green" style="margin-left:auto">Connected</span></div>
+          <div class="checklist-item"><div class="check-box"></div><div class="check-label">Zoho CRM</div><span class="badge badge-gray" style="margin-left:auto">Not set up</span></div>
+          <div class="checklist-item"><div class="check-box"></div><div class="check-label">GitHub / Bitbucket</div><span class="badge badge-gray" style="margin-left:auto">Not set up</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Notification Preferences</div>
+          <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box checked">✓</div><div class="check-label">Daily scrum reminder (10am)</div></div>
+          <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box checked">✓</div><div class="check-label">Timesheet approval alerts</div></div>
+          <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box checked">✓</div><div class="check-label">Leave request notifications</div></div>
+          <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Weekly performance digest</div></div>
+          <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box checked">✓</div><div class="check-label">New candidate alerts</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Data</div>
+          <button class="btn btn-ghost" style="width:100%;margin-bottom:8px">Export all data (JSON)</button>
+          <button class="btn btn-ghost" style="width:100%;margin-bottom:8px">Export team list (CSV)</button>
+          <button class="btn btn-danger" style="width:100%">Reset portal data</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-scrum">
+  <div class="modal">
+    <div class="modal-title">Add Scrum Update <span class="modal-close" onclick="closeModal('modal-scrum')">×</span></div>
+    <div class="form-group"><label class="form-label">Team Member</label>
+      <select class="form-input" id="scrum-member-sel"></select></div>
+    <div class="form-group"><label class="form-label">Yesterday</label>
+      <textarea class="form-input" id="scrum-yesterday" placeholder="What did you complete?"></textarea></div>
+    <div class="form-group"><label class="form-label">Today</label>
+      <textarea class="form-input" id="scrum-today" placeholder="What will you work on?"></textarea></div>
+    <div class="form-group"><label class="form-label">Blockers</label>
+      <textarea class="form-input" id="scrum-blockers" placeholder="Any blockers? (leave blank if none)"></textarea></div>
+    <div class="flex gap8">
+      <button class="btn btn-primary" onclick="saveScrumUpdate()">Save Update</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-scrum')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-candidate">
+  <div class="modal">
+    <div class="modal-title">Add Candidate <span class="modal-close" onclick="closeModal('modal-candidate')">×</span></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="cand-name" placeholder="John Smith"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="cand-email" placeholder="john@email.com"></div>
+    <div class="form-group"><label class="form-label">Role Applied</label>
+      <select class="form-input" id="cand-role"><option>Data Engineer</option><option>Python Developer</option><option>Java Developer</option><option>.NET Developer</option><option>DevOps</option><option>Project Manager</option></select></div>
+    <div class="form-group"><label class="form-label">Stage</label>
+      <select class="form-input" id="cand-stage"><option>Applied</option><option>Screening</option><option>Interview</option><option>Offer</option><option>Placed</option></select></div>
+    <div class="form-group"><label class="form-label">Skills (comma separated)</label><input class="form-input" id="cand-skills" placeholder="Python, SQL, Spark"></div>
+    <div class="form-group"><label class="form-label">Target Client</label><input class="form-input" id="cand-client" placeholder="Client name"></div>
+    <div class="flex gap8">
+      <button class="btn btn-primary" onclick="saveCandidate()">Add Candidate</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-candidate')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-title">Add Client <span class="modal-close" onclick="closeModal('modal-client')">×</span></div>
+    <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" id="cli-name"></div>
+    <div class="form-group"><label class="form-label">Contact Person</label><input class="form-input" id="cli-contact"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="cli-email"></div>
+    <div class="form-group"><label class="form-label">Tech Stack Needed</label><input class="form-input" id="cli-stack" placeholder="Java, Python, .NET"></div>
+    <div class="form-group"><label class="form-label">Status</label>
+      <select class="form-input" id="cli-status"><option>Active</option><option>Prospect</option><option>On Hold</option></select></div>
+    <div class="flex gap8">
+      <button class="btn btn-primary" onclick="saveClient()">Add Client</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-client')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-member">
+  <div class="modal">
+    <div class="modal-title">Add Team Member <span class="modal-close" onclick="closeModal('modal-member')">×</span></div>
+    <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="mem-first"></div>
+    <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="mem-last"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="mem-email"></div>
+    <div class="form-group"><label class="form-label">Department</label>
+      <select class="form-input" id="mem-dept"><option>Engineering</option><option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option><option>Immigration</option></select></div>
+    <div class="flex gap8">
+      <button class="btn btn-primary" onclick="saveMember()">Add Member</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-member')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───────────── DATA ─────────────
+const TEAM = [
+  {first:"Contracts",last:"",email:"contracts@repligenai.net",role:"User",dept:"Operations",lastLogin:"6/4/26",status:"active"},
+  {first:"David",last:"Wesely",email:"davidwesely@repligenai.net",role:"User",dept:"Engineering",lastLogin:"4/7/26",status:"inactive"},
+  {first:"Hemanth",last:"S",email:"hemanthsuddala@repligenai.net",role:"Super Administrator",dept:"Leadership",lastLogin:"6/4/26",status:"active"},
+  {first:"HR",last:"",email:"hr@repligenai.net",role:"User",dept:"HR",lastLogin:"6/4/26",status:"active"},
+  {first:"Immigration",last:"",email:"immigration@repligenai.net",role:"User",dept:"Immigration",lastLogin:"6/4/26",status:"active"},
+  {first:"Info",last:"",email:"info@repligenai.net",role:"User",dept:"Operations",lastLogin:"5/31/26",status:"active"},
+  {first:"James",last:"Wang",email:"jameswang@repligenai.net",role:"User",dept:"Engineering",lastLogin:"4/28/26",status:"inactive"},
+  {first:"John",last:"",email:"john@repligenai.net",role:"User",dept:"Engineering",lastLogin:"5/26/26",status:"active"},
+  {first:"Keerthi",last:"",email:"keerthi@repligenai.net",role:"User",dept:"Engineering",lastLogin:"6/1/26",status:"active"},
+  {first:"Kevin",last:"W",email:"kevin.w@repligenai.net",role:"User",dept:"Engineering",lastLogin:"5/27/26",status:"active"},
+  {first:"Lenin",last:"S",email:"lenin.s@repligenai.net",role:"User",dept:"Engineering",lastLogin:"5/27/26",status:"active"},
+  {first:"Lisa",last:"",email:"lisa@repligenai.net",role:"User",dept:"HR",lastLogin:"4/9/26",status:"inactive"},
+  {first:"Mark",last:"",email:"mark@repligenai.net",role:"User",dept:"Engineering",lastLogin:"5/11/26",status:"active"},
+  {first:"Marya",last:"",email:"marya@repligenai.net",role:"User",dept:"Sales",lastLogin:"11/13/25",status:"inactive"},
+  {first:"Richard",last:"",email:"richard@repligenai.net",role:"User",dept:"Engineering",lastLogin:"3/12/26",status:"inactive"},
+  {first:"Samuel",last:"",email:"samuel@repligenai.net",role:"User",dept:"Engineering",lastLogin:"5/27/26",status:"active"},
+  {first:"Sara",last:"S",email:"sara@repligenai.net",role:"User",dept:"Sales",lastLogin:"5/22/26",status:"active"},
+  {first:"Sarah",last:"N",email:"sarah.n@repligenai.net",role:"User",dept:"HR",lastLogin:"5/5/26",status:"active"},
+  {first:"Thomas",last:"",email:"thomas@repligenai.net",role:"User",dept:"Engineering",lastLogin:"6/1/26",status:"active"},
+  {first:"Timesheets",last:"",email:"timesheets@repligenai.net",role:"User",dept:"Finance",lastLogin:"6/4/26",status:"active"},
+  {first:"Victor",last:"",email:"victor@repligenai.net",role:"User",dept:"Engineering",lastLogin:"4/29/26",status:"inactive"},
+];
+
+const COLORS = ['#00e5a0','#0066ff','#ff6b35','#a855f7','#ffd700','#ff4444','#00bcd4','#e91e63'];
+function avatarColor(name){return COLORS[name.charCodeAt(0)%COLORS.length]}
+function initials(f,l){return ((f||'').charAt(0)+(l||'').charAt(0)||f.charAt(1)||'?').toUpperCase()}
+function fmtDate(d){return d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+
+// State
+let scrumUpdates = JSON.parse(localStorage.getItem('scrumUpdates')||'[]');
+let candidates = JSON.parse(localStorage.getItem('candidates')||JSON.stringify([
+  {name:"Alex Chen",email:"alex@email.com",role:"Data Engineer",stage:"Interview",skills:"Python,SQL,Spark",client:"TechCorp",date:"May 28"},
+  {name:"Maria Santos",email:"maria@email.com",role:"Java Developer",stage:"Screening",skills:"Java,Spring,AWS",client:"DataSys",date:"Jun 1"},
+  {name:"Raj Patel",email:"raj@email.com",role:"Python Developer",stage:"Offer",skills:"Python,Django,Docker",client:"CloudBase",date:"May 20"},
+  {name:"Emily Ross",email:"emily@email.com",role:"Data Engineer",stage:"Applied",skills:"Python,Airflow,dbt",client:"—",date:"Jun 3"},
+  {name:"Tom Bradley",email:"tom@email.com",role:".NET Developer",stage:"Applied",skills:".NET,C#,Azure",client:"—",date:"Jun 4"},
+  {name:"Yuki Tanaka",email:"yuki@email.com",role:"Data Engineer",stage:"Placed",skills:"Spark,Scala,GCP",client:"FinServe",date:"May 15"},
+  {name:"Carlos Lima",email:"carlos@email.com",role:"DevOps",stage:"Applied",skills:"K8s,Terraform,AWS",client:"—",date:"Jun 2"},
+  {name:"Priya Sharma",email:"priya@email.com",role:"Java Developer",stage:"Interview",skills:"Java,Microservices",client:"BankTech",date:"May 25"},
+  {name:"Omar Faruk",email:"omar@email.com",role:"Python Developer",stage:"Screening",skills:"Python,ML,FastAPI",client:"AIDriven",date:"Jun 1"},
+  {name:"Sophie Martin",email:"sophie@email.com",role:"Data Engineer",stage:"Applied",skills:"Python,dbt,Redshift",client:"—",date:"Jun 4"},
+  {name:"Ben K",email:"ben@email.com",role:"Java Developer",stage:"Applied",skills:"Java,Kafka,Spark",client:"—",date:"Jun 3"},
+  {name:"Aisha Diallo",email:"aisha@email.com",role:"Data Engineer",stage:"Interview",skills:"PySpark,Airflow,SQL",client:"RetailCo",date:"May 29"},
+]));
+let clients = JSON.parse(localStorage.getItem('clients')||JSON.stringify([
+  {name:"TechCorp Solutions",contact:"Mike Davis",email:"mike@techcorp.com",stack:"Python, Data Engineering",status:"Active",openings:3},
+  {name:"DataSys Inc",contact:"Sarah Kim",email:"sarah@datasys.com",stack:"Java, Spring Boot",status:"Active",openings:2},
+  {name:"CloudBase Ltd",contact:"James Wilson",email:"james@cloudbase.io",stack:"Python, Django, Docker",status:"Active",openings:1},
+  {name:"FinServe Group",contact:"Rachel Chen",email:"rachel@finserve.com",stack:"Spark, Scala",status:"Active",openings:2},
+  {name:"BankTech Corp",contact:"David Park",email:"david@banktech.com",stack:"Java, Microservices",status:"Prospect",openings:1},
+  {name:"AIDriven Labs",contact:"Nina Patel",email:"nina@aidriven.ai",stack:"Python, ML, FastAPI",status:"Prospect",openings:2},
+]));
+let scrumLog = JSON.parse(localStorage.getItem('scrumLog')||'[]');
+let trainData = JSON.parse(localStorage.getItem('trainData')||JSON.stringify(
+  TEAM.filter(m=>m.dept==='Engineering'||m.dept==='Leadership').map(m=>({
+    name:m.first+(m.last?' '+m.last:''),
+    month:Math.floor(Math.random()*3)+1,
+    progress:Math.floor(Math.random()*100),
+    lastActive:['Today','Yesterday','2 days ago','3 days ago'][Math.floor(Math.random()*4)],
+    status:['On Track','Behind','Ahead'][Math.floor(Math.random()*3)]
+  }))
+));
+
+function save(){
+  localStorage.setItem('scrumUpdates',JSON.stringify(scrumUpdates));
+  localStorage.setItem('candidates',JSON.stringify(candidates));
+  localStorage.setItem('clients',JSON.stringify(clients));
+  localStorage.setItem('scrumLog',JSON.stringify(scrumLog));
+  localStorage.setItem('trainData',JSON.stringify(trainData));
+}
+
+// ───────────── NAVIGATION ─────────────
+const pageTitles={dashboard:'Dashboard',scrum:'Daily Scrum',training:'Training Tracker',pipeline:'Candidate Pipeline',clients:'Clients & Projects',team:'Team Directory',attendance:'Attendance & Leave',performance:'Performance',timesheets:'Timesheets',invoices:'Invoices & Billing',settings:'Settings'};
+function goto(page, el){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('page-title').textContent=pageTitles[page]||page;
+  renderPage(page);
+}
+
+function innerTab(page,tab,el){
+  const parent=document.getElementById('page-'+page);
+  parent.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  parent.querySelectorAll('.inner-tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(page+'-'+tab).classList.add('active');
+}
+
+function renderPage(page){
+  const r={dashboard:renderDashboard,scrum:renderScrum,training:renderTraining,pipeline:renderPipeline,clients:renderClients,team:renderTeam,attendance:renderAttendance,performance:renderPerformance,timesheets:renderTimesheets,invoices:renderInvoices};
+  if(r[page])r[page]();
+}
+
+// ───────────── MODAL ─────────────
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+function handleTopbarAction(){
+  const page=document.querySelector('.page-section.active').id.replace('page-','');
+  const map={dashboard:'modal-scrum',scrum:'modal-scrum',pipeline:'modal-candidate',clients:'modal-client',team:'modal-member'};
+  if(map[page])openModal(map[page]);
+}
+
+// ───────────── HELPERS ─────────────
+function stageBadge(s){const m={Applied:'badge-blue',Screening:'badge-yellow',Interview:'badge-orange',Offer:'badge-purple',Placed:'badge-green'};return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`}
+function statusBadge(s){if(s==='active'||s==='Active')return `<span class="badge badge-green"><span class="dot dot-green"></span>${s}</span>`;if(s==='inactive'||s==='Inactive')return `<span class="badge badge-gray"><span class="dot dot-gray"></span>${s}</span>`;if(s==='Prospect')return `<span class="badge badge-yellow">${s}</span>`;if(s==='On Hold')return `<span class="badge badge-red">${s}</span>`;return `<span class="badge badge-gray">${s}</span>`}
+function avHtml(name,size=32){const c=avatarColor(name);const parts=name.split(' ');const ini=(parts[0].charAt(0)+(parts[1]?parts[1].charAt(0):'')).toUpperCase();return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.35)}px;font-weight:700;font-family:var(--font-head);color:#000;flex-shrink:0">${ini}</div>`}
+
+// ───────────── DASHBOARD ─────────────
+function renderDashboard(){
+  document.getElementById('dash-date').textContent=fmtDate(new Date());
+  // Scrum snippet
+  const sl=document.getElementById('dashboard-scrum-list');
+  const today=new Date().toDateString();
+  const todayUpdates=scrumUpdates.filter(u=>new Date(u.ts).toDateString()===today);
+  if(todayUpdates.length===0){sl.innerHTML='<div class="text-muted text-xs" style="padding:8px 0">No updates yet today. <a href="#" onclick="goto(\'scrum\',document.querySelector(\'[onclick*=scrum]\'));return false" style="color:var(--accent)">Start standup →</a></div>'}
+  else{sl.innerHTML=todayUpdates.slice(0,3).map(u=>`<div class="activity-item">${avHtml(u.member,28)}<div class="activity-text"><strong>${u.member}</strong><br>${u.today}</div></div>`).join('')}
+  // Training
+  const tt=document.getElementById('dashboard-training');
+  const avg=Math.round(trainData.reduce((a,b)=>a+b.progress,0)/trainData.length);
+  tt.innerHTML=`<div class="mb12"><div class="flex-between mb8"><span class="text-xs text-muted">Avg completion</span><span class="text-xs font-mono" style="color:var(--accent)">${avg}%</span></div><div class="progress"><div class="progress-fill green" style="width:${avg}%"></div></div></div>`+
+  trainData.slice(0,5).map(t=>`<div class="flex-between mb8"><div class="flex gap8 flex-center">${avHtml(t.name,22)}<span class="text-xs">${t.name}</span></div><div class="flex gap8 flex-center"><span class="text-xs text-muted font-mono">M${t.month}</span><div style="width:80px"><div class="progress"><div class="progress-fill ${t.progress>70?'green':t.progress>40?'blue':'orange'}" style="width:${t.progress}%"></div></div></div><span class="text-xs font-mono" style="color:var(--text2);min-width:32px;text-align:right">${t.progress}%</span></div></div>`).join('');
+  // Recent candidates
+  const rc=document.getElementById('recent-candidates');
+  rc.innerHTML=candidates.slice(0,4).map(c=>`<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border)"><div class="flex gap8 flex-center">${avHtml(c.name,24)}<div><div class="text-xs" style="color:var(--text)">${c.name}</div><div class="text-xs text-muted">${c.role}</div></div></div>${stageBadge(c.stage)}</div>`).join('');
+  // Activity feed
+  const af=document.getElementById('activity-feed');
+  const events=[
+    {name:'Hemanth S',action:'approved timesheet for Thomas',time:'2h ago'},
+    {name:'Sara S',action:'submitted weekly report',time:'3h ago'},
+    {name:'Kevin W',action:'completed Python Foundations quiz',time:'5h ago'},
+    {name:'John',action:'logged scrum update',time:'Yesterday'},
+    {name:'HR',action:'added leave request for Mark',time:'Yesterday'},
+    {name:'Lenin S',action:'moved to Month 2 training',time:'2d ago'},
+  ];
+  af.innerHTML=events.map(e=>`<div class="activity-item">${avHtml(e.name,28)}<div class="activity-text"><strong>${e.name}</strong> ${e.action}</div><div class="activity-time">${e.time}</div></div>`).join('');
+}
+
+// ───────────── SCRUM ─────────────
+function renderScrum(){
+  const now=new Date();
+  document.getElementById('scrum-date-display').textContent='Standup for '+fmtDate(now);
+  // Populate member select
+  const sel=document.getElementById('scrum-member-sel');
+  sel.innerHTML=TEAM.map(m=>`<option>${m.first+(m.last?' '+m.last:'')}</option>`).join('');
+  // Board columns
+  const today=now.toDateString();
+  const todayU=scrumUpdates.filter(u=>new Date(u.ts).toDateString()===today);
+  const submitted=todayU.map(u=>u.member);
+  const pending=TEAM.filter(m=>!submitted.includes(m.first+(m.last?' '+m.last:''))&&m.dept!=='Operations'&&m.dept!=='Finance').map(m=>m.first+(m.last?' '+m.last:''));
+  const blocked=todayU.filter(u=>u.blockers&&u.blockers.trim());
+  const bc=document.getElementById('scrum-board-cols');
+  bc.innerHTML=`
+  <div class="scrum-col">
+    <div class="scrum-col-title"><span style="color:var(--accent)">✓ Updated</span><span>${todayU.length}</span></div>
+    ${todayU.map(u=>`<div class="scrum-card"><div class="scrum-card-title">${u.member}</div><div style="font-size:11px;color:var(--text2);margin-bottom:4px"><span style="color:var(--text3)">Today:</span> ${u.today}</div><div class="scrum-card-meta">${u.blockers?'<span class="badge badge-red">Blocked</span>':'<span class="badge badge-green">Clear</span>'}<span style="font-size:10px;color:var(--text3)">${new Date(u.ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</span></div></div>`).join('')||'<div class="text-xs text-muted">No updates yet</div>'}
+  </div>
+  <div class="scrum-col">
+    <div class="scrum-col-title"><span style="color:var(--yellow)">⏳ Pending</span><span>${pending.length}</span></div>
+    ${pending.map(p=>`<div class="scrum-card"><div class="flex gap8 flex-center">${avHtml(p,24)}<span class="scrum-card-title" style="margin:0">${p}</span></div></div>`).join('')||'<div class="text-xs text-muted">Everyone updated!</div>'}
+  </div>
+  <div class="scrum-col">
+    <div class="scrum-col-title"><span style="color:var(--red)">🚧 Blocked</span><span>${blocked.length}</span></div>
+    ${blocked.map(u=>`<div class="scrum-card"><div class="scrum-card-title">${u.member}</div><div style="font-size:11px;color:var(--red)">${u.blockers}</div></div>`).join('')||'<div class="text-xs text-muted">No blockers today</div>'}
+  </div>`;
+  // Log
+  const ll=document.getElementById('scrum-log-list');
+  ll.innerHTML=scrumLog.length===0?'<div class="text-muted text-xs">No meeting records yet. Mark a meeting as done to create a log entry.</div>':scrumLog.slice().reverse().map(l=>`<div class="timeline-item"><div class="timeline-dot dot-green"></div><div class="timeline-line"></div><div class="timeline-content"><div class="timeline-title">${l.date} — ${l.count} updates</div><div class="timeline-meta">${l.members}</div></div></div>`).join('');
+  // Participants
+  const pp=document.getElementById('scrum-participants');
+  pp.innerHTML=TEAM.filter(m=>m.dept!=='Operations'&&m.dept!=='Finance').map(m=>`<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border)"><div class="flex gap8 flex-center">${avHtml(m.first+(m.last?' '+m.last:''),26)}<span class="text-xs">${m.first} ${m.last}</span></div><span class="badge badge-gray text-xs">${m.dept}</span></div>`).join('');
+}
+
+function saveScrumUpdate(){
+  const member=document.getElementById('scrum-member-sel').value;
+  const yesterday=document.getElementById('scrum-yesterday').value;
+  const today=document.getElementById('scrum-today').value;
+  const blockers=document.getElementById('scrum-blockers').value;
+  if(!today.trim())return alert('Please fill in "Today" field');
+  scrumUpdates.push({member,yesterday,today,blockers,ts:new Date().toISOString()});
+  save();
+  closeModal('modal-scrum');
+  renderScrum();
+  renderDashboard();
+}
+
+function markScrumDone(){
+  const today=new Date().toDateString();
+  const todayU=scrumUpdates.filter(u=>new Date(u.ts).toDateString()===today);
+  if(todayU.length===0)return alert('No updates recorded yet today.');
+  scrumLog.push({date:new Date().toLocaleDateString(),count:todayU.length,members:todayU.map(u=>u.member).join(', ')});
+  save();
+  alert('Meeting marked as done! Logged '+todayU.length+' updates.');
+  renderScrum();
+}
+
+// ───────────── TRAINING ─────────────
+function renderTraining(){
+  const months=['Month 1: Python Foundations','Month 2: Pandas & NumPy','Month 3: SQL & Databases','Month 4: ETL & Airflow','Month 5: Cloud & Big Data','Month 6: Capstone'];
+  // Stats
+  const ts=document.getElementById('training-stats');
+  const onTrack=trainData.filter(t=>t.status==='On Track').length;
+  const behind=trainData.filter(t=>t.status==='Behind').length;
+  const ahead=trainData.filter(t=>t.status==='Ahead').length;
+  ts.innerHTML=[
+    {l:'Total Enrolled',v:trainData.length,c:'green',icon:'🎓'},
+    {l:'On Track',v:onTrack,c:'blue',icon:'✅'},
+    {l:'Behind',v:behind,c:'orange',icon:'⚠️'},
+    {l:'Ahead',v:ahead,c:'purple',icon:'🚀'},
+  ].map(s=>`<div class="stat-card ${s.c}"><div class="stat-icon">${s.icon}</div><div class="stat-label">${s.l}</div><div class="stat-value">${s.v}</div></div>`).join('');
+  // Table
+  const tb=document.getElementById('training-tbody');
+  tb.innerHTML=trainData.map((t,i)=>`<tr>
+    <td><div class="flex gap8 flex-center">${avHtml(t.name,26)}<span>${t.name}</span></div></td>
+    <td><span class="text-xs font-mono">M${t.month}</span></td>
+    <td><div style="min-width:100px"><div class="flex-between mb4"><span class="text-xs font-mono" style="color:var(--text2)">${t.progress}%</span></div><div class="progress"><div class="progress-fill ${t.progress>70?'green':t.progress>40?'blue':'orange'}" style="width:${t.progress}%"></div></div></div></td>
+    <td class="text-xs text-muted">${t.lastActive}</td>
+    <td><span class="badge ${t.status==='On Track'?'badge-green':t.status==='Ahead'?'badge-blue':'badge-yellow'}">${t.status}</span></td>
+    <td><button class="btn btn-ghost" style="font-size:11px;padding:4px 8px" onclick="alert('Opening profile for ${t.name}')">View</button></td>
+  </tr>`).join('');
+  // Member cards
+  const mc=document.getElementById('training-member-cards');
+  mc.innerHTML=trainData.map(t=>`<div class="card card-sm"><div class="flex gap10 flex-center mb12">${avHtml(t.name,36)}<div><div style="font-weight:500;font-size:13px">${t.name}</div><div class="text-xs text-muted">Month ${t.month} of 6</div></div></div><div class="progress" style="margin-bottom:6px"><div class="progress-fill ${t.progress>70?'green':t.progress>40?'blue':'orange'}" style="width:${t.progress}%"></div></div><div class="flex-between"><span class="text-xs text-muted">${t.progress}% complete</span><span class="badge ${t.status==='On Track'?'badge-green':t.status==='Ahead'?'badge-blue':'badge-yellow'}" style="font-size:10px">${t.status}</span></div><div class="text-xs text-muted" style="margin-top:8px">Last active: ${t.lastActive}</div></div>`).join('');
+  // Courses
+  const cl=document.getElementById('training-courses-list');
+  cl.innerHTML=months.map((m,i)=>{
+    const enrolled=trainData.filter(t=>t.month>=i+1).length;
+    const completed=trainData.filter(t=>t.month>i+1).length;
+    return `<div class="card"><div class="flex-between mb12"><div><div style="font-weight:500;font-size:13px">Month ${i+1}</div><div class="text-xs text-muted">${m.split(': ')[1]}</div></div><span class="badge badge-blue">M${i+1}</span></div><div class="flex-between mb8"><span class="text-xs text-muted">Enrolled</span><span class="text-xs font-mono">${enrolled}</span></div><div class="flex-between mb8"><span class="text-xs text-muted">Completed</span><span class="text-xs font-mono text-accent">${completed}</span></div><div class="progress"><div class="progress-fill green" style="width:${enrolled?Math.round(completed/enrolled*100):0}%"></div></div></div>`
+  }).join('');
+}
+
+// ───────────── PIPELINE ─────────────
+function renderPipeline(){
+  const stages=['Applied','Screening','Interview','Offer','Placed'];
+  const ps=document.getElementById('pipeline-stats');
+  ps.innerHTML=stages.map((s,i)=>{
+    const colors=['blue','yellow','orange','purple','green'];
+    const cnt=candidates.filter(c=>c.stage===s).length;
+    return `<div class="stat-card ${colors[i]}"><div class="stat-label">${s}</div><div class="stat-value">${cnt}</div></div>`
+  }).join('');
+  document.getElementById('pipeline-count').textContent=candidates.length+' total';
+  const tb=document.getElementById('pipeline-tbody');
+  tb.innerHTML=candidates.map((c,i)=>`<tr>
+    <td><div class="flex gap8 flex-center">${avHtml(c.name,26)}<div><div class="text-xs" style="color:var(--text)">${c.name}</div><div class="text-xs text-muted">${c.email}</div></div></div></td>
+    <td class="text-xs">${c.role}</td>
+    <td>${stageBadge(c.stage)}</td>
+    <td>${(c.skills||'').split(',').map(s=>`<span class="badge badge-gray" style="font-size:10px;margin:1px">${s.trim()}</span>`).join('')}</td>
+    <td class="text-xs text-muted">${c.client||'—'}</td>
+    <td class="text-xs text-muted font-mono">${c.date}</td>
+    <td>
+      <select class="form-input" style="padding:3px 6px;font-size:11px;width:110px" onchange="updateCandidateStage(${i},this.value)">
+        ${stages.map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </td>
+  </tr>`).join('');
+}
+
+function updateCandidateStage(i,stage){candidates[i].stage=stage;save();renderPipeline();}
+function saveCandidate(){
+  candidates.push({name:document.getElementById('cand-name').value,email:document.getElementById('cand-email').value,role:document.getElementById('cand-role').value,stage:document.getElementById('cand-stage').value,skills:document.getElementById('cand-skills').value,client:document.getElementById('cand-client').value,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+  save();closeModal('modal-candidate');renderPipeline();
+}
+
+// ───────────── CLIENTS ─────────────
+function renderClients(){
+  const cg=document.getElementById('clients-grid');
+  cg.innerHTML=clients.map(c=>`<div class="card"><div class="flex-between mb12"><div style="font-weight:500;font-size:14px;font-family:var(--font-head)">${c.name}</div>${statusBadge(c.status)}</div><div class="text-xs text-muted mb8">Contact: <span style="color:var(--text)">${c.contact}</span></div><div class="text-xs text-muted mb8">Email: <span style="color:var(--accent2)">${c.email}</span></div><div class="text-xs text-muted mb12">Stack: ${(c.stack||'').split(',').map(s=>`<span class="badge badge-gray" style="font-size:10px;margin:1px">${s.trim()}</span>`).join('')}</div><div class="flex-between"><span class="text-xs text-muted">${c.openings} opening${c.openings!==1?'s':''}</span><button class="btn btn-ghost" style="font-size:11px;padding:4px 8px">View</button></div></div>`).join('');
+  const pb=document.getElementById('projects-tbody');
+  pb.innerHTML=clients.filter(c=>c.status==='Active').map(c=>`<tr>
+    <td style="color:var(--text);font-weight:500">${c.name} — Project ${Math.floor(Math.random()*900+100)}</td>
+    <td>${c.name}</td>
+    <td>${candidates.filter(ca=>ca.client===c.name&&ca.stage==='Placed').length} placed</td>
+    <td>${(c.stack||'').split(',').map(s=>`<span class="badge badge-gray" style="font-size:10px;margin:1px">${s.trim()}</span>`).join('')}</td>
+    <td class="text-xs font-mono text-muted">May 2026</td>
+    <td><span class="badge badge-green">Active</span></td>
+  </tr>`).join('');
+}
+
+function saveClient(){
+  clients.push({name:document.getElementById('cli-name').value,contact:document.getElementById('cli-contact').value,email:document.getElementById('cli-email').value,stack:document.getElementById('cli-stack').value,status:document.getElementById('cli-status').value,openings:1});
+  save();closeModal('modal-client');renderClients();
+}
+
+// ───────────── TEAM ─────────────
+function renderTeam(){
+  const tg=document.getElementById('team-grid');
+  tg.innerHTML=TEAM.map(m=>{
+    const name=m.first+(m.last?' '+m.last:'');
+    return `<div class="member-card"><div class="av" style="background:${avatarColor(name)};color:#000">${initials(m.first,m.last)}</div><div class="member-info"><div class="member-name">${name}</div><div class="member-role">${m.dept} · ${m.role==='Super Administrator'?'Admin':'User'}</div><div class="member-email">${m.email}</div><div style="margin-top:8px">${statusBadge(m.status)}</div></div></div>`
+  }).join('');
+}
+
+function filterTeam(q){
+  const tg=document.getElementById('team-grid');
+  const filtered=TEAM.filter(m=>(m.first+' '+m.last+' '+m.email+' '+m.dept).toLowerCase().includes(q.toLowerCase()));
+  tg.innerHTML=filtered.map(m=>{
+    const name=m.first+(m.last?' '+m.last:'');
+    return `<div class="member-card"><div class="av" style="background:${avatarColor(name)};color:#000">${initials(m.first,m.last)}</div><div class="member-info"><div class="member-name">${name}</div><div class="member-role">${m.dept} · ${m.role==='Super Administrator'?'Admin':'User'}</div><div class="member-email">${m.email}</div></div></div>`
+  }).join('');
+}
+
+function saveMember(){alert('Member added (demo — sync with Zoho Mail for real user creation)');closeModal('modal-member');}
+
+// ───────────── ATTENDANCE ─────────────
+function renderAttendance(){
+  const as=document.getElementById('attendance-stats');
+  as.innerHTML=`<div class="stat-card green"><div class="stat-label">Present Today</div><div class="stat-value">14</div></div><div class="stat-card yellow"><div class="stat-label">On Leave</div><div class="stat-value">2</div></div><div class="stat-card orange"><div class="stat-label">Not Checked In</div><div class="stat-value">5</div></div>`;
+  const att=TEAM.slice(0,12).map((m,i)=>({name:m.first+(m.last?' '+m.last:''),checkin:['9:01','9:15','9:30','8:55','9:45','10:00','9:20','9:10','9:55','8:50','9:40','9:05'][i],checkout:i<8?['5:30','6:00','5:45','5:15','—','5:50','6:10','5:30'][i]:'—',hours:i<8?['8.5','8.75','8.25','8.33','—','8.83','9.17','8.5'][i]:'—',status:i===4?'Late':i===10?'Leave':'Present'}));
+  const tb=document.getElementById('attendance-tbody');
+  tb.innerHTML=att.map(a=>`<tr><td><div class="flex gap8 flex-center">${avHtml(a.name,24)}<span>${a.name}</span></div></td><td class="font-mono text-xs">${a.checkin}</td><td class="font-mono text-xs">${a.checkout}</td><td class="font-mono text-xs">${a.hours}</td><td>${a.status==='Present'?'<span class="badge badge-green">Present</span>':a.status==='Late'?'<span class="badge badge-yellow">Late</span>':'<span class="badge badge-gray">Leave</span>'}</td></tr>`).join('');
+  const lr=document.getElementById('leave-requests');
+  lr.innerHTML=[{name:'Mark',type:'Sick Leave',from:'Jun 5',to:'Jun 6',reason:'Fever'},{name:'David Wesely',type:'Casual Leave',from:'Jun 10',to:'Jun 10',reason:'Personal work'}].map(l=>`<div class="flex-between" style="padding:12px 0;border-bottom:1px solid var(--border)"><div class="flex gap10 flex-center">${avHtml(l.name,32)}<div><div style="font-size:13px;font-weight:500;color:var(--text)">${l.name}</div><div class="text-xs text-muted">${l.type} · ${l.from}${l.to!==l.from?' – '+l.to:''} · "${l.reason}"</div></div></div><div class="flex gap8"><button class="btn btn-primary" style="font-size:11px;padding:5px 10px" onclick="this.parentElement.parentElement.remove()">Approve</button><button class="btn btn-danger" style="font-size:11px;padding:5px 10px" onclick="this.parentElement.parentElement.remove()">Reject</button></div></div>`).join('');
+  // Calendar
+  const cal=document.getElementById('att-calendar');
+  const now=new Date();
+  const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const firstDay=new Date(now.getFullYear(),now.getMonth(),1).getDay();
+  let html=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">`;
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{html+=`<div class="text-xs font-mono text-muted" style="padding:4px">${d}</div>`});
+  for(let i=0;i<firstDay;i++)html+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++){const isToday=d===now.getDate();html+=`<div style="padding:6px 4px;border-radius:6px;font-size:12px;cursor:default;${isToday?'background:var(--accent);color:#000;font-weight:700':'color:var(--text2)'}">${d}</div>`}
+  html+=`</div>`;
+  cal.innerHTML=html;
+}
+
+// ───────────── PERFORMANCE ─────────────
+function renderPerformance(){
+  const pg=document.getElementById('perf-grid');
+  pg.innerHTML=`<div class="stat-card green"><div class="stat-label">Avg Performance</div><div class="stat-value">78%</div></div><div class="stat-card blue"><div class="stat-label">Reviews Done</div><div class="stat-value">8/14</div></div><div class="stat-card orange"><div class="stat-label">Pending Reviews</div><div class="stat-value">6</div></div>`;
+  const tb=document.getElementById('perf-tbody');
+  const eng=TEAM.filter(m=>m.dept==='Engineering').slice(0,8);
+  tb.innerHTML=eng.map(m=>{
+    const name=m.first+(m.last?' '+m.last:'');
+    const train=trainData.find(t=>t.name===name)||{progress:0};
+    const att=Math.floor(Math.random()*20+80);
+    const del=Math.floor(Math.random()*20+75);
+    const overall=Math.round((train.progress+att+del)/3);
+    return `<tr><td><div class="flex gap8 flex-center">${avHtml(name,26)}<span>${name}</span></div></td><td><span style="color:${overall>80?'var(--accent)':overall>65?'var(--yellow)':'var(--red)'}; font-weight:500;font-family:var(--font-mono)">${overall}%</span></td><td><div style="width:60px"><div class="progress"><div class="progress-fill ${train.progress>70?'green':'orange'}" style="width:${train.progress}%"></div></div></div></td><td class="font-mono text-xs">${att}%</td><td class="font-mono text-xs">${del}%</td><td>${overall>80?'<span class="badge badge-green">Excellent</span>':overall>65?'<span class="badge badge-yellow">Good</span>':'<span class="badge badge-red">Needs Work</span>'}</td></tr>`;
+  }).join('');
+}
+
+// ───────────── TIMESHEETS ─────────────
+function renderTimesheets(){
+  const members=TEAM.filter(m=>m.dept==='Engineering').slice(0,8);
+  const tb=document.getElementById('timesheet-tbody');
+  tb.innerHTML=members.map((m,i)=>{
+    const name=m.first+(m.last?' '+m.last:'');
+    const hrs=[8,8,8,8,8];
+    const total=hrs.reduce((a,b)=>a+b,0);
+    const status=i<3?'Pending':i<6?'Approved':'Draft';
+    return `<tr><td><div class="flex gap8 flex-center">${avHtml(name,24)}<span>${name}</span></div></td>${hrs.map(h=>`<td class="text-xs font-mono">${h}h</td>`).join('')}<td class="font-mono text-xs" style="color:var(--accent)">${total}h</td><td><span class="badge ${status==='Approved'?'badge-green':status==='Pending'?'badge-yellow':'badge-gray'}">${status}</span></td><td>${status==='Pending'?`<div class="flex gap4"><button class="btn btn-primary" style="font-size:11px;padding:4px 8px" onclick="this.closest('tr').querySelector('.badge').textContent='Approved';this.closest('tr').querySelector('.badge').className='badge badge-green';this.parentElement.innerHTML=''">✓</button><button class="btn btn-danger" style="font-size:11px;padding:4px 8px">✗</button></div>`:''}</td></tr>`
+  }).join('');
+}
+
+// ───────────── INVOICES ─────────────
+function renderInvoices(){
+  const is=document.getElementById('invoice-stats');
+  is.innerHTML=`<div class="stat-card green"><div class="stat-label">Paid</div><div class="stat-value">$42k</div></div><div class="stat-card yellow"><div class="stat-label">Pending</div><div class="stat-value">$18k</div></div><div class="stat-card red"><div class="stat-label">Overdue</div><div class="stat-value">$6k</div></div>`;
+  const invoices=[
+    {no:'INV-2026-001',client:'TechCorp Solutions',amount:'$12,000',issued:'May 1',due:'May 31',status:'Paid'},
+    {no:'INV-2026-002',client:'DataSys Inc',amount:'$8,500',issued:'May 15',due:'Jun 14',status:'Pending'},
+    {no:'INV-2026-003',client:'CloudBase Ltd',amount:'$6,200',issued:'May 20',due:'Jun 19',status:'Pending'},
+    {no:'INV-2026-004',client:'FinServe Group',amount:'$15,000',issued:'Apr 30',due:'May 30',status:'Overdue'},
+    {no:'INV-2026-005',client:'BankTech Corp',amount:'$9,300',issued:'May 25',due:'Jun 24',status:'Pending'},
+    {no:'INV-2026-006',client:'TechCorp Solutions',amount:'$14,500',issued:'Jun 1',due:'Jul 1',status:'Draft'},
+  ];
+  const tb=document.getElementById('invoice-tbody');
+  tb.innerHTML=invoices.map(inv=>`<tr><td class="font-mono text-xs" style="color:var(--accent)">${inv.no}</td><td>${inv.client}</td><td class="font-mono" style="color:var(--text)">${inv.amount}</td><td class="text-xs text-muted">${inv.issued}</td><td class="text-xs text-muted">${inv.due}</td><td><span class="badge ${inv.status==='Paid'?'badge-green':inv.status==='Overdue'?'badge-red':inv.status==='Draft'?'badge-gray':'badge-yellow'}">${inv.status}</span></td></tr>`).join('');
+}
+
+function toggleCheck(el){
+  const box=el.querySelector('.check-box');
+  box.classList.toggle('checked');
+  box.textContent=box.classList.contains('checked')?'✓':'';
+}
+
+// ───────────── CLOCK ─────────────
+function updateClock(){
+  const now=new Date();
+  const el=document.getElementById('live-date');
+  if(el)el.textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ───────────── INIT ─────────────
+renderDashboard();
+</script>
+</body>
+</html>
